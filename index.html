@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Christmas Letter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --envelope: #9a2a2d;
+      --envelope-dark: #681a1d;
+      --paper: #fffaf0;
+      --gold: #c99a43;
+      --ink: #2c3a44;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 224, 150, 0.14), transparent 32rem),
+        radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.08), transparent 24rem),
+        linear-gradient(180deg, #071320 0%, #0e2436 52%, #183a4d 100%);
+      font-family: "Lora", Georgia, "Times New Roman", serif;
+    }
+
+    /* Ambient snow */
+    .snowflake {
+      position: fixed;
+      top: -30px;
+      z-index: 1;
+      color: #fff;
+      animation: fall linear infinite;
+      user-select: none;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); }
+      50% { transform: translateY(55vh) translateX(30px) rotate(180deg); }
+      100% { transform: translateY(112vh) translateX(-18px) rotate(360deg); }
+    }
+
+    .scene {
+      position: relative;
+      z-index: 5;
+      width: min(92vw, 760px);
+      height: min(90vh, 700px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+    }
+
+    .scene::before {
+      content: "";
+      position: absolute;
+      width: min(76vw, 520px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 214, 130, 0.16), transparent 68%);
+      filter: blur(22px);
+      pointer-events: none;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(82vw, 600px);
+      aspect-ratio: 1.44;
+      transform-style: preserve-3d;
+      animation: gentleFloat 4.5s ease-in-out infinite;
+    }
+
+    .envelope-wrap.open {
+      animation: none;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: var(--envelope);
+      box-shadow:
+        0 32px 65px rgba(0, 0, 0, 0.55),
+        0 10px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform-style: preserve-3d;
+    }
+
+    .envelope-back {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      background: var(--envelope-dark);
+      box-shadow: inset 0 0 40px rgba(35, 6, 8, 0.55);
+    }
+
+    .flap {
+      position: absolute;
+      z-index: 10;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 52%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: linear-gradient(180deg, #ab373a 0%, #962b2e 100%);
+      filter: drop-shadow(0 6px 8px rgba(30, 5, 6, 0.35));
+      transition: transform 0.8s cubic-bezier(.22, .78, .25, 1), z-index 0s 0.4s;
+    }
+
+    .open .flap {
+      z-index: 3;
+      transform: rotateX(180deg);
+      background: linear-gradient(180deg, #7e2225 0%, #63181a 100%);
+    }
+
+    .pocket-left,
+    .pocket-right,
+    .pocket-bottom {
+      position: absolute;
+      z-index: 8;
+      inset: 0;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .pocket-left {
+      clip-path: polygon(0 0, 50% 52%, 0 100%);
+      background: linear-gradient(125deg, #983033 0%, #832528 100%);
+    }
+
+    .pocket-right {
+      clip-path: polygon(100% 0, 50% 52%, 100% 100%);
+      background: linear-gradient(-125deg, #8f2b2e 0%, #782023 100%);
+    }
+
+    .pocket-bottom {
+      clip-path: polygon(0 100%, 50% 52%, 100% 100%);
+      background: linear-gradient(0deg, #9e3134 0%, #8c282b 100%);
+      filter: drop-shadow(0 -4px 6px rgba(35, 6, 8, 0.28));
+    }
+
+    /* Wax Seal */
+    .seal {
+      position: absolute;
+      z-index: 12;
+      left: 50%;
+      top: 50%;
+      width: clamp(68px, 11vw, 92px);
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      color: #fff3d1;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.32), transparent 22%),
+        radial-gradient(circle, #dcb86e 0 14%, #c18d3a 15% 24%, #ead08c 25% 29%, #b37827 30% 62%, #764419 63%);
+      box-shadow:
+        0 8px 18px rgba(35, 14, 5, 0.6),
+        inset 0 0 0 5px rgba(110, 62, 18, 0.24),
+        inset 0 -4px 8px rgba(60, 28, 8, 0.45);
+      font: 600 clamp(11px, 1.9vw, 14px) "Lora", Georgia, serif;
+      letter-spacing: 2px;
+      text-shadow: 0 1px 2px rgba(65, 32, 8, 0.65);
+      transition: transform 0.28s ease, opacity 0.4s ease;
+      animation: sealPulse 2.2s ease-in-out infinite;
+    }
+
+    .seal::before {
+      content: "";
+      position: absolute;
+      inset: 16%;
+      border: 1.5px dashed rgba(255, 244, 200, 0.55);
+      border-radius: 50%;
+    }
+
+    .seal:hover,
+    .seal:focus-visible {
+      transform: translate(-50%, -50%) scale(1.08);
+      outline: none;
+    }
+
+    .open .seal {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.2);
+      animation: none;
+    }
+
+    @keyframes sealPulse {
+      50% {
+        filter: brightness(1.12);
+        box-shadow:
+          0 8px 24px rgba(255, 212, 118, 0.35),
+          inset 0 0 0 5px rgba(110, 62, 18, 0.24),
+          inset 0 -4px 8px rgba(60, 28, 8, 0.45);
+      }
+    }
+
+    .hint {
+      position: absolute;
+      bottom: -44px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 245, 220, 0.72);
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .open .hint {
+      opacity: 0;
+    }
+
+    
+    .letter {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      top: 50%;
+      width: 88%;
+      height: 86%;
+      overflow: hidden;
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          rgba(160, 128, 72, 0.06) 32px
+        ),
+        var(--paper);
+      color: var(--ink);
+      box-shadow:
+        0 24px 55px rgba(15, 6, 6, 0.48),
+        0 4px 12px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      opacity: 0;
+      transform: translate(-50%, -46%) scale(0.94);
+      transition:
+        transform 0.65s cubic-bezier(.22, .78, .25, 1),
+        height 0.65s cubic-bezier(.22, .78, .25, 1),
+        opacity 0.25s ease,
+        z-index 0s 0.25s;
+    }
+
+    /* Stage 1 (via JS .pulling): slides up behind the pockets */
+    .envelope-wrap.pulling .letter {
+      z-index: 5;
+      opacity: 1;
+      transform: translate(-50%, -128%) scale(0.97);
+      transition:
+        transform 0.75s cubic-bezier(.22, .78, .25, 1),
+        opacity 0.2s ease;
+    }
+
+    /* Stage 2 (via JS .centered): jumps cleanly in front of the pockets and centers */
+    .envelope-wrap.centered .letter {
+      z-index: 15;
+      height: min(74vh, 520px);
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      transition:
+        transform 0.75s cubic-bezier(.22, .78, .25, 1),
+        height 0.65s cubic-bezier(.22, .78, .25, 1),
+        opacity 0.2s ease;
+    }
+
+    .letter-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(1.3rem, 3.2vw, 2.2rem) clamp(1.4rem, 3.5vw, 2.6rem);
+      margin: 10px;
+      height: calc(100% - 20px);
+      border: 1px solid rgba(201, 154, 67, 0.38);
+      border-radius: 4px;
+    }
+
+    .tree {
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      margin-bottom: 0.15rem;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.12));
+    }
+
+    h1 {
+      margin-bottom: 0.35rem;
+      color: #9e2d30;
+      font-family: "Great Vibes", Georgia, cursive;
+      font-weight: 400;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      line-height: 1.05;
+    }
+
+    .rule {
+      width: 90px;
+      height: 1.5px;
+      margin: 0.2rem 0 0.85rem;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    p {
+      max-width: 470px;
+      font-size: clamp(0.88rem, 2vw, 1.06rem);
+      line-height: 1.58;
+      color: #36454f;
+    }
+
+    p + p {
+      margin-top: 0.35rem;
+    }
+
+    .signature {
+      margin-top: 0.9rem;
+      color: #9e2d30;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .letter-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease 0.25s, transform 0.5s ease 0.25s;
+    }
+
+    .envelope-wrap.centered .letter-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .close {
+      position: absolute;
+      z-index: 20;
+      top: 10px;
+      right: 10px;
+      border: 1px solid rgba(154, 42, 45, 0.28);
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      background: rgba(255, 250, 240, 0.92);
+      color: #8f2629;
+      font: 600 12px "Lora", Georgia, serif;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.35s ease 0.35s, transform 0.35s ease 0.35s, background 0.2s ease, color 0.2s ease;
+    }
+
+    .close:hover,
+    .close:focus-visible {
+      background: #9a2a2d;
+      color: #fffaf0;
+      outline: none;
+    }
+
+    .envelope-wrap.centered .close {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 600px) {
+      .scene { height: 88vh; }
+      .letter { width: 92%; }
+      .letter-inner { padding: 1.15rem 1rem; }
+      .close { top: 8px; right: 8px; padding: 0.35rem 0.8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake { animation: none; display: none; }
+      .envelope-wrap, .seal, .flap, .letter, .letter-content, .close {
+        transition-duration: 0.01s !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-live="polite">
+    <div class="envelope-wrap" id="envelopeWrap">
+      <div class="envelope">
+        <div class="envelope-back"></div>
+
+        <article class="letter" aria-hidden="true">
+          <div class="letter-inner">
+            <button class="close" id="closeLetter" type="button" aria-label="Close letter">✕ Close</button>
+            <div class="letter-content">
+              <div class="tree">🎄</div>
+              <h1>Merry Christmas!</h1>
+              <div class="rule"></div>
+              <p>Wishing you a season filled with joy, warmth, and magical moments with the people you love.</p>
+              <p>May your days be merry and bright.</p>
+              <p class="signature">- Stay awesome!</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="flap"></div>
+        <div class="pocket-left"></div>
+        <div class="pocket-right"></div>
+        <div class="pocket-bottom"></div>
+
+        <button class="seal" id="openLetter" type="button" aria-label="Open Christmas letter">OPEN</button>
+        <div class="hint">Tap the seal to open</div>
+      </div>
+    </div>
+  </main>
+
+  <audio id="bg-music" preload="auto" loop>
+    <source src="Merry Christmas, Please Don't Call.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const envelope = document.getElementById('envelopeWrap');
+    const openButton = document.getElementById('openLetter');
+    const closeButton = document.getElementById('closeLetter');
+    const letter = envelope.querySelector('.letter');
+    const music = document.getElementById('bg-music');
+    const startTime = 138;
+
+    let pullTimer = null;
+    let centerTimer = null;
+
+    music.volume = 0.6;
+
+    function seekToStart() {
+      if (Number.isFinite(music.duration)) {
+        music.currentTime = Math.min(startTime, music.duration);
+      } else {
+        music.currentTime = startTime;
+      }
+    }
+
+    function clearTimers() {
+      clearTimeout(pullTimer);
+      clearTimeout(centerTimer);
+    }
+
+    function openEnvelope() {
+      clearTimers();
+      envelope.classList.remove('centered');
+      envelope.classList.add('open');
+      letter.setAttribute('aria-hidden', 'false');
+
+      
+      pullTimer = setTimeout(() => {
+        envelope.classList.add('pulling');
+      }, 420);
+
+      
+      centerTimer = setTimeout(() => {
+        envelope.classList.remove('pulling');
+        envelope.classList.add('centered');
+      }, 1180);
+
+      music.muted = false;
+      seekToStart();
+      music.play().catch(() => {});
+      openButton.blur();
+    }
+
+    function closeEnvelope() {
+      clearTimers();
+      envelope.classList.remove('centered');
+      envelope.classList.add('pulling');
+
+      
+      pullTimer = setTimeout(() => {
+        envelope.classList.remove('pulling', 'open');
+        letter.setAttribute('aria-hidden', 'true');
+      }, 550);
+
+      music.pause();
+      seekToStart();
+    }
+
+    openButton.addEventListener('click', openEnvelope);
+    closeButton.addEventListener('click', closeEnvelope);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && envelope.classList.contains('open')) {
+        closeEnvelope();
+      }
+    });
+
+    // Depth-layered falling snow
+    const symbols = ['❄', '❅', '❆', '•'];
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < 95; i++) {
+      const flake = document.createElement('div');
+      const depth = Math.random();
+      flake.className = 'snowflake';
+      flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.fontSize = (0.45 + depth * 1.1) + 'em';
+      flake.style.opacity = (0.2 + depth * 0.55).toFixed(2);
+      flake.style.filter = depth < 0.35 ? 'blur(1px)' : 'none';
+      flake.style.animationDuration = (16 - depth * 8) + 's';
+      flake.style.animationDelay = (-Math.random() * 16) + 's';
+      fragment.appendChild(flake);
+    }
+    document.body.appendChild(fragment);
+  </script>
+</body>
+</html>
